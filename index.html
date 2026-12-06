@@ -14,37 +14,177 @@
       --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
     header {
-      background: #111827; padding: 16px; position: sticky; top: 0; z-index: 10;
-      display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155;
+      background: #111827;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid #334155;
     }
-    header h1 { margin: 0; font-size: 1.2rem; }
+    header h1 { margin: 0; font-size: 1.25rem; color: var(--accent); }
     .cart-badge {
-      background: var(--accent); color: #052e16; font-weight: 700;
-      padding: 6px 12px; border-radius: 999px; font-size: 0.9rem;
+      background: var(--accent);
+      color: #052e16;
+      font-weight: bold;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
     }
+    .hero {
+      text-align: center;
+      padding: 24px 16px 10px;
+    }
+    .hero p { color: var(--muted); margin: 6px 0 0; font-size: 0.95rem; }
     .grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 14px; padding: 16px; max-width: 900px; margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1100px;
+      margin: auto;
     }
-    .card {
-      background: var(--card); border-radius: 14px; padding: 12px;
-      display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #334155;
+    .product {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #334155;
     }
-    .thumb {
-      background: #334155; border-radius: 10px; height: 110px;
-      display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin-bottom: 10px;
+    .product-icon {
+      font-size: 2.2rem;
+      text-align: center;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 12px;
     }
-    .title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
-    .price { color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+    .product h3 { margin: 0 0 6px; font-size: 1.05rem; }
+    .product p { margin: 0 0 12px; color: var(--muted); font-size: 0.85rem; }
+    .price { font-weight: bold; font-size: 1.1rem; color: #4ade80; margin-bottom: 12px; }
     button {
-      border: none; border-radius: 10px; padding: 10px; font-weight: 700; cursor: pointer;
-      background: var(--accent); color: #052e16; transition: 0.15s;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: bold;
+      font-size: 0.95rem;
+      transition: 0.2s;
     }
-    button:hover { background: var(--accent-hover); }
+    .btn-add {
+      background: var(--accent);
+      color: #052e16;
+      width: 100%;
+    }
+    .btn-add:hover { background: var(--accent-hover); color: #fff; }
     .checkout-bar {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #111827;
-      border-top: 1px solid #334155; padding: 12px 16px; display: flex;
-      justify-content: space-between; align
-      
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #111827;
+      border-top: 1px solid #334155;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .total-box { font-size: 0.95rem; }
+    .total-box strong { color: #4ade80; font-size: 1.1rem; }
+    .btn-wa {
+      background: #25d366;
+      color: #052e16;
+      padding: 10px 18px;
+      text-decoration: none;
+      border-radius: 10px;
+      font-weight: bold;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>برايم ستور | Prime Store</h1>
+    <div class="cart-badge">السلة: <span id="cart-count">0</span></div>
+  </header>
+
+  <div class="hero">
+    <h2>أهلاً بك في برايم ستور</h2>
+    <p>اختر منتجاتك وأرسل طلبك مباشرة عبر الواتساب</p>
+  </div>
+
+  <main class="grid" id="products"></main>
+
+  <div class="checkout-bar">
+    <div class="total-box">المجموع: <strong id="cart-total">0</strong> د.ع</div>
+    <a id="wa-link" class="btn-wa" href="#" target="_blank">إرسال الطلب واتساب</a>
+  </div>
+
+  <script>
+    const WHATSAPP_NUMBER = "9647700000000"; // غيّر الرقم إلى رقمك مع رمز الدولة بدون + أو أصفار زائدة
+
+    const products = [
+      { id: 1, name: "سماعة لاسلكية برو", desc: "صوت نقي وعزل ضوضاء مع علبة شحن", price: 25000, icon: "🎧" },
+      { id: 2, name: "ساعة ذكية رياضية", desc: "مراقبة النشاط والإشعارات ومقاومة للماء", price: 35000, icon: "⌚" },
+      { id: 3, name: "باور بانك 20000mAh", desc: "شحن سريع لأكثر من هاتف في نفس الوقت", price: 30000, icon: "🔋" },
+      { id: 4, name: "حامل هاتف مغناطيسي", desc: "ثبات عالي للسيارة والمكتب بزاوية مرنة", price: 12000, icon: "📱" }
+    ];
+
+    let cart = [];
+
+    function renderProducts() {
+      const container = document.getElementById("products");
+      container.innerHTML = products.map(p => `
+        <div class="product">
+          <div>
+            <div class="product-icon">${p.icon}</div>
+            <h3>${p.name}</h3>
+            <p>${p.desc}</p>
+          </div>
+          <div>
+            <div class="price">${p.price.toLocaleString()} د.ع</div>
+            <button class="btn-add" onclick="addToCart(${p.id})">أضف إلى السلة</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const item = products.find(p => p.id === id);
+      if (item) {
+        cart.push(item);
+        updateCart();
+      }
+    }
+
+    function updateCart() {
+      document.getElementById("cart-count").textContent = cart.length;
+      const total = cart.reduce((sum, p) => sum + p.price, 0);
+      document.getElementById("cart-total").textContent = total.toLocaleString();
+
+      let msg = "مرحباً برايم ستور، أود طلب المنتجات التالية:\n";
+      if (cart.length === 0) {
+        msg = "مرحباً برايم ستور، أود الاستفسار عن المنتجات.";
+      } else {
+        cart.forEach((p, i) => {
+          msg += `${i + 1}. ${p.name} - ${p.price.toLocaleString()} د.ع\n`;
+        });
+        msg += `\nالمجموع الكلي: ${total.toLocaleString()} د.ع`;
+      }
+
+      document.getElementById("wa-link").href =
+        `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+    }
+
+    renderProducts();
+    updateCart();
+  </script>
+</body>
+</html>
